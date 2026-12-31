@@ -249,6 +249,7 @@ Use a clean client profile each time, and record the outcome in the target's `Ve
 
 The tag workflow (`.github/workflows/release.yml`):
 
+- checks that the tagged commit is the tip of `main` when the workflow checks out the repository. If `main` has advanced or the tag points to a different commit, the check fails and the entire publish job is skipped;
 - validates that the tag matches `mod_version` and that the changelog has a section for it;
 - rejects pre-release suffixes other than `-alpha` / `-beta` (they become alpha / beta releases on the platforms);
 - builds and tests every target with `clean buildAndCollect` and requires exactly one release JAR per target;

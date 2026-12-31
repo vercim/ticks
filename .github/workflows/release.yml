@@ -7,15 +7,37 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  verify-main:
+    name: Verify release tag points to the tip of main
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release tag and branch history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Compare release commit with main
+        shell: bash
+        run: |
+          release_commit="$(git rev-parse --verify HEAD)"
+          main_commit="$(git rev-parse --verify refs/remotes/origin/main)"
+          if [[ "$release_commit" != "$main_commit" ]]; then
+            echo "::error::Release tag must point to the tip of main. Tagged commit: $release_commit. Main: $main_commit."
+            exit 1
+          fi
+
   publish:
     name: Build and publish all supported targets
+    needs: verify-main
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
 
     steps:
