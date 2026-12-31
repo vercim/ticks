@@ -12,8 +12,8 @@ pluginManagement {
 plugins {
 	id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 	id("dev.kikugie.stonecutter") version "0.9.8"
-	id("dev.kikugie.loom-back-compat") version "0.4.3" apply false
-	id("net.neoforged.moddev") version "2.0.148" apply false
+	id("dev.kikugie.loom-back-compat") version "0.4.4" apply false
+	id("net.neoforged.moddev") version "2.0.152" apply false
 	id("me.modmuss50.mod-publish-plugin") version "2.2.1" apply false
 }
 
@@ -35,6 +35,10 @@ stonecutter {
 		version("26.2-neoforge", "26.2").buildscript = "build.neoforge.gradle.kts"
 		version("26.3-fabric", "26.3").buildscript = "build.fabric.gradle.kts"
 		version("26.3-neoforge", "26.3").buildscript = "build.neoforge.gradle.kts"
-		vcsVersion = "26.3-fabric"
+		version("26.4-fabric", "26.4").buildscript = "build.fabric.gradle.kts"
+		version("26.4-neoforge", "26.4").buildscript = "build.neoforge.gradle.kts"
+		version("26.4.1-fabric", "26.4.1").buildscript = "build.fabric.gradle.kts"
+		version("26.4.1-neoforge", "26.4.1").buildscript = "build.neoforge.gradle.kts"
+		vcsVersion = "26.4.1-fabric"
 	}
 }

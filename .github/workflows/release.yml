@@ -27,7 +27,7 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      # Gradle itself needs JDK 25 (Fabric Loom 1.18); the last version listed becomes JAVA_HOME.
+      # Gradle itself needs JDK 25 (Fabric Loom 1.19); the last version listed becomes JAVA_HOME.
       # JDK 17 (1.20.1), 21 (1.21.x) and 25 (26.x) are the toolchains the mod compiles with.
       - name: Set up JDK 17, 21 and 25
         uses: actions/setup-java@v6

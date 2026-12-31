@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Ticks — client-side Minecraft mod that renders the sky (sun, moon, stars) at the frame rate instead of the game tick rate. Fabric + Forge + NeoForge, one shared source tree built with Stonecutter for 16 targets (Minecraft 1.20.1 – 26.3), Mojang mappings.
+Ticks — client-side Minecraft mod that renders the sky (sun, moon, stars) at the frame rate instead of the game tick rate. Fabric + Forge + NeoForge, one shared source tree built with Stonecutter for 20 targets (Minecraft 1.20.1 – 26.4.1), Mojang mappings.
 
 `AGENTS.md` is a symlink to this file.
 
@@ -14,9 +14,9 @@ Ticks — client-side Minecraft mod that renders the sky (sun, moon, stars) at t
 
 ## Current state
 
-- Version `1.0.2` (earlier: `1.0.1`, `1.0.0-beta`, `0.1.2-alpha`).
-- Targets (declared once in `settings.gradle.kts`): `1.20.1-fabric`, `1.20.1-forge`, and `-fabric` / `-neoforge` for `1.21.1`, `1.21.4`, `1.21.11`, `26.1`, `26.1.2`, `26.2`, `26.3`. Per-target details: [docs/VERSION_NOTES.md](docs/VERSION_NOTES.md). Never add long-lived version branches.
-- `vcsVersion = 26.3-fabric` (the newest target): commit with `.sc_active_version` set to `26.3-fabric` and `src/` in its state. When a newer target is added, move `vcsVersion` to it.
+- Version `1.0.3-beta` (earlier: `1.0.2`, `1.0.1`, `1.0.0-beta`, `0.1.2-alpha`).
+- Targets (declared once in `settings.gradle.kts`): `1.20.1-fabric`, `1.20.1-forge`, and `-fabric` / `-neoforge` for `1.21.1`, `1.21.4`, `1.21.11`, `26.1`, `26.1.2`, `26.2`, `26.3`, `26.4`, `26.4.1`. Per-target details: [docs/VERSION_NOTES.md](docs/VERSION_NOTES.md). Never add long-lived version branches.
+- `vcsVersion = 26.4.1-fabric` (the newest target): commit with `.sc_active_version` set to `26.4.1-fabric` and `src/` in its state. When a newer target is added, move `vcsVersion` to it.
 - README texts and images are shared with the Modrinth and CurseForge pages; keep README edits minimal and user-facing.
 
 ## Rules that must not be forgotten
@@ -25,7 +25,7 @@ Ticks — client-side Minecraft mod that renders the sky (sun, moon, stars) at t
 - IDE-only runs prove nothing about loader integration; validate the packaged JAR from `build/libs/<mod_version>/` in a clean client profile (steps in [docs/WORKFLOW.md](docs/WORKFLOW.md)).
 - Every JAR must register its mixin config (`ticks.mixins.json` for Fabric and NeoForge, `ticks.forge.mixins.json` + refmap for Forge), and loader-specific classes must be absent from the other loaders' JARs. A missing registration makes the mod load while every injection silently does nothing.
 - Build commands differ per OS (`.\gradlew.bat` on Windows, `./gradlew` on macOS/Linux); take them from [docs/WORKFLOW.md](docs/WORKFLOW.md) rather than guessing.
-- The default Stonecutter target (`vcsVersion` in `settings.gradle.kts` and the committed `.sc_active_version`) is always the latest Minecraft version, Fabric build: currently `26.3-fabric`. The committed `src/` is in that target's state. Switch targets only with `Set active project to <target>` (it rewrites `src/`) and restore the default before committing (`Reset active project`); move both when a new version is ported ([docs/WORKFLOW.md](docs/WORKFLOW.md#default-target)).
+- The default Stonecutter target (`vcsVersion` in `settings.gradle.kts` and the committed `.sc_active_version`) is always the latest Minecraft version, Fabric build: currently `26.4.1-fabric`. The committed `src/` is in that target's state. Switch targets only with `Set active project to <target>` (it rewrites `src/`) and restore the default before committing (`Reset active project`); move both when a new version is ported ([docs/WORKFLOW.md](docs/WORKFLOW.md#default-target)).
 - Conditional sources are plain Stonecutter comments (`//? if … {`), and the active target compiles straight from `src/`: after editing `.sc_active_version` by hand, or when a conditional block looks wrong, the sources are stale until `Set active project to <target>` or `Refresh active project` runs (see [Conditional sources](#conditional-sources)).
 
 ## Structure
@@ -96,7 +96,7 @@ Tabs for indentation, braces on the same line, grouped imports, `final` utility 
 
 ## Testing
 
-JUnit Jupiter 5 runs per target as part of `build` (CI runs all 16). Name test files `*Test.java` and methods after observable behavior (for example `midnightUsesTheShortForwardRoute`). Add deterministic unit tests for interpolation, wrapping, and discontinuities; run one target with `:1.21.1-fabric:test` while narrowing a failure. Mixins and rendering cannot be unit-tested: use the packaged-JAR checklist in [docs/WORKFLOW.md](docs/WORKFLOW.md#packaged-jar-validation).
+JUnit Jupiter 5 runs per target as part of `build` (CI runs all 20). Name test files `*Test.java` and methods after observable behavior (for example `midnightUsesTheShortForwardRoute`). Add deterministic unit tests for interpolation, wrapping, and discontinuities; run one target with `:1.21.1-fabric:test` while narrowing a failure. Mixins and rendering cannot be unit-tested: use the packaged-JAR checklist in [docs/WORKFLOW.md](docs/WORKFLOW.md#packaged-jar-validation).
 
 ## Changelog
 
