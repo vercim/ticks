@@ -14,15 +14,17 @@ val neoForgeVersion = when (minecraftVersion) {
 	"26.1.2" -> project.property("neoforge_26_1_2_version") as String
 	"26.2" -> project.property("neoforge_26_2_version") as String
 	"26.3" -> project.property("neoforge_26_3_version") as String
+	"26.4" -> project.property("neoforge_26_4_version") as String
+	"26.4.1" -> project.property("neoforge_26_4_1_version") as String
 	else -> error("No NeoForge version is configured for Minecraft $minecraftVersion")
 }
-val minecraftVersionUpperBound = minecraftVersion.split(".").toMutableList().let { parts ->
+val minecraftVersionUpperBound = if (minecraftVersion == "26.4") "26.4.1" else minecraftVersion.split(".").toMutableList().let { parts ->
 	parts[parts.lastIndex] = (parts.last().toInt() + 1).toString()
 	parts.joinToString(".")
 }
 val javaVersion = if (minecraftVersion.startsWith("26.")) 25 else 21
 // NeoForge 26.2 deprecated `logoFile` / `logoBlur` (it shows a warning screen at launch); older versions know only those.
-val modIcon = if (minecraftVersion == "26.2" || minecraftVersion == "26.3") {
+val modIcon = if (minecraftVersion.startsWith("26.") && minecraftVersion !in setOf("26.1", "26.1.2")) {
 	"iconFile=\"assets/ticks/icon.png\"\niconBlur=false"
 } else {
 	"logoFile=\"assets/ticks/icon.png\"\nlogoBlur=false"

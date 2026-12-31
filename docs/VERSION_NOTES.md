@@ -62,10 +62,12 @@ Values come from `gradle.properties` and the loader build scripts; copy, do not 
 | 26.1.2 | 25 | same | `neoforge_26_1_2_version=26.1.2.116` |
 | 26.2 | 25 | `fabric_loader_version` / `fabric_loader_26_2_min_version=0.19.0` | `neoforge_26_2_version=26.2.0.90` |
 | 26.3 | 25 | same as 26.2 (`fabric_loader_26_2_min_version`) | `neoforge_26_3_version=26.3.0.76` |
+| 26.4 | 25 | same as 26.2 | `neoforge_26_4_version=26.4.0.34-beta` |
+| 26.4.1 | 25 | same as 26.2 | `neoforge_26_4_1_version=26.4.1.8-beta` |
 
-Current common values: `fabric_loader_version=0.19.5`, `fabric_loader_min_version=0.16.10`, `neoforge_loader_version_range=[4,)`. Ticks has no mod dependencies beyond the loader.
+Current common values: `fabric_loader_version=0.20.1`, `fabric_loader_min_version=0.16.10`, `neoforge_loader_version_range=[4,)`. Ticks has no mod dependencies beyond the loader.
 
-Fabric dev clients additionally load Fabric API and Mod Menu through `modLocalRuntime` (`build.fabric.gradle.kts`), so the mod list can be checked without installing anything; neither is on the compile classpath or in the JAR. Versions are in `gradle.properties` as `modmenu_version_<minecraft version with _>` and `fabric_api_version_<minecraft version with _>`; a new Minecraft version needs both entries, or the Fabric build fails with a missing property. Mod Menu versions: `7.2.2` (1.20.1), `11.0.5` (1.21.1), `13.0.4` (1.21.4), `17.0.1` (1.21.11), `18.0.2` (26.1, 26.1.2), `20.0.3` (26.2), `21.0.0` (26.3).
+Fabric dev clients additionally load Fabric API and Mod Menu through `modLocalRuntime` (`build.fabric.gradle.kts`), so the mod list can be checked without installing anything; neither is on the compile classpath or in the JAR. Versions are in `gradle.properties` as `modmenu_version_<minecraft version with _>` and `fabric_api_version_<minecraft version with _>`; a new Minecraft version needs both entries, or the Fabric build fails with a missing property. Mod Menu versions: `7.2.2` (1.20.1), `11.0.5` (1.21.1), `13.0.4` (1.21.4), `17.0.1` (1.21.11), `18.0.2` (26.1, 26.1.2), `20.0.3` (26.2), `21.0.0` (26.3), `22.0.0` (26.4, 26.4.1).
 
 Fabric API is needed because Mod Menu requires some of its modules and Loom removes the ones nested in the Mod Menu JAR; the POMs of Mod Menu 11.0.5, 13.0.4, and 17.0.1 do not declare them either, so Gradle would not pull them in (the client then stops with "Incompatible mods found"). NeoForge and Forge have a built-in mod list and need nothing.
 
@@ -98,7 +100,7 @@ Mixin class source for each column is in `src/main/java/dev/vercim/ticks/mixin/`
 For each new version, after adding the targets:
 
 - Add the targets to `settings.gradle.kts`; add the NeoForge (and Forge) version property and the `when` branches in the loader build scripts (`neoForgeVersion`, `javaVersion`, the mixin placeholder expansion).
-- Extend the explicit version lists, which fall back to the old behavior for an unknown version: `fabricLoaderMinVersion` in `build.fabric.gradle.kts` and `modIcon` in `build.neoforge.gradle.kts` (both name `26.2` / `26.3` literally).
+- Check the version conditions for `fabricLoaderMinVersion` in `build.fabric.gradle.kts` and `modIcon` in `build.neoforge.gradle.kts`.
 - Move the default target (`vcsVersion` in `settings.gradle.kts` and `.sc_active_version`) to the new version's Fabric target, run `Set active project to <target>` so `src/` follows, and move the **default target** mark below to its entry.
 - Frame hook: is `GameRenderer.render` still the right place, or has sky extraction moved (as in 1.21.11)?
 - Sky angle: `DimensionType.timeOfDay`, `SkyRenderState` fields and their package, `SkyRenderer.extractRenderState` signature.
@@ -113,13 +115,25 @@ Likely trouble spots, in order: the frame/sky hook, the time-update hook, then m
 
 ## Target entries
 
+### MC 26.4 and 26.4.1 — Fabric / NeoForge
+
+First mod version: 1.0.3-beta · date: 2026-12-31 · **default target (`vcsVersion`): `26.4.1-fabric`**
+
+- Java 25. Fabric API `0.169.4+26.4` and `0.170.1+26.4.1` are development dependencies. NeoForge uses separate beta builds for each game version.
+- The 26.x sky and clock hooks retain their signatures. The NeoForge range for 26.4 ends before 26.4.1 to keep the two builds separate.
+- Loom 1.18.4 fails to parse the `3-mojang` component of the LWJGL version. Loom 1.19.7 works with Gradle 9.8.1.
+
+#### Verified
+- All four packaged JARs ran in fresh Windows client profiles with Java 25. Each created `config/ticks.json` with the default 200 ms transition. An external probe sampled the sky angles in a single-player Overworld.
+- Fabric 0.20.1 and NeoForge 26.4.0.34-beta / 26.4.1.8-beta showed movement between ticks, smooth transitions after `/time set 1000` and `/time add 1500`, and stationary angles during `/tick freeze`. The sky resumed after unfreezing and followed the server clock at requested rates of 100 and 10000.
+
 ### MC 26.x — Fabric / NeoForge
 
-Targets: `26.1`, `26.1.2`, `26.2`, `26.3` (each `-fabric` and `-neoforge`) · first mod version: 1.0.0-beta (`26.3`: 1.0.1) · date: 2026-07-29 (`26.3`: 2026-10-12) · **default target (`vcsVersion`): `26.3-fabric`**
+Targets: `26.1`, `26.1.2`, `26.2`, `26.3` (each `-fabric` and `-neoforge`) · first mod version: 1.0.0-beta (`26.3`: 1.0.1) · date: 2026-07-29 (`26.3`: 2026-10-12)
 
 #### Dependencies
 - Java 25; unobfuscated Minecraft (no remapping, `isUnobfuscated` in `build.fabric.gradle.kts`).
-- 26.2 and 26.3 need Fabric Loader `>=0.19.0` (`fabric_loader_26_2_min_version`, shared by both in `build.fabric.gradle.kts`).
+- 26.2 through 26.4.1 need Fabric Loader `>=0.19.0` (`fabric_loader_26_2_min_version`, shared by these targets in `build.fabric.gradle.kts`).
 - `26.1` uses a NeoForge beta (`26.1.0.19-beta`); revisit when a stable build appears. NeoForge `26.3.0.76` is a stable build.
 
 #### API differences (vs. 1.21.11)

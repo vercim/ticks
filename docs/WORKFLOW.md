@@ -12,14 +12,14 @@ Ticks uses one [Stonecutter](https://stonecutter.kikugie.dev/) repository: a sin
 | `1.20.1-forge` | Forge | 17 |
 | `1.21.1-fabric`, `1.21.4-fabric`, `1.21.11-fabric` | Fabric | 21 |
 | `1.21.1-neoforge`, `1.21.4-neoforge`, `1.21.11-neoforge` | NeoForge | 21 |
-| `26.1-fabric`, `26.1.2-fabric`, `26.2-fabric`, `26.3-fabric` | Fabric | 25 |
-| `26.1-neoforge`, `26.1.2-neoforge`, `26.2-neoforge`, `26.3-neoforge` | NeoForge | 25 |
+| `26.1-fabric`, `26.1.2-fabric`, `26.2-fabric`, `26.3-fabric`, `26.4-fabric`, `26.4.1-fabric` | Fabric | 25 |
+| `26.1-neoforge`, `26.1.2-neoforge`, `26.2-neoforge`, `26.3-neoforge`, `26.4-neoforge`, `26.4.1-neoforge` | NeoForge | 25 |
 
 The matrix is declared once in [`settings.gradle.kts`](../settings.gradle.kts); the Java version of each target is chosen in its loader build script. The active target for the convenience tasks is stored in `.sc_active_version`. Dependency versions per target: [VERSION_NOTES.md](VERSION_NOTES.md).
 
 ### Default target
 
-The default Stonecutter target is always the **latest Minecraft version**, Fabric build: currently `26.3-fabric`. It lives in two places that must stay equal: `vcsVersion` in [`settings.gradle.kts`](../settings.gradle.kts) and the committed `.sc_active_version`.
+The default Stonecutter target is always the **latest Minecraft version**, Fabric build: currently `26.4.1-fabric`. It lives in two places that must stay equal: `vcsVersion` in [`settings.gradle.kts`](../settings.gradle.kts) and the committed `.sc_active_version`.
 
 - The committed `src/` is in the default target's state (the active target compiles straight from `src/`, see [Conditional sources](#conditional-sources)).
 - Switching to another target for local work is fine (`Set active project to <target>` rewrites `src/` for it), but restore the default before committing with `Reset active project`: neither `.sc_active_version` nor any file under `src/` may carry another target's state in the diff.
@@ -27,7 +27,7 @@ The default Stonecutter target is always the **latest Minecraft version**, Fabri
 
 ## Requirements
 
-- JDK 25+ to launch Gradle (Fabric Loom 1.18 refuses to load on anything older). The Java 17, 21, and 25 toolchains that compile the targets are provisioned automatically (Foojay resolver); CI installs all three explicitly.
+- JDK 25+ to launch Gradle (Fabric Loom 1.19 refuses to load on anything older). The Java 17, 21, and 25 toolchains that compile the targets are provisioned automatically (Foojay resolver); CI installs all three explicitly.
 - Windows: PowerShell, use `.\gradlew.bat`.
 - macOS / Linux: use `./gradlew`. If it is not executable:
 
@@ -154,7 +154,7 @@ Outputs: collected release JARs are in `build/libs/<mod_version>/` (for example 
 
 ## Conditional sources
 
-Shared code is ordinary Java. Version- and loader-specific code uses [Stonecutter](https://stonecutter.kikugie.dev/) conditions; the code of a block that is not active for the file's target appears commented out in the source tree. The committed tree is in the [default target](#default-target)'s state (`26.3`):
+Shared code is ordinary Java. Version- and loader-specific code uses [Stonecutter](https://stonecutter.kikugie.dev/) conditions; the code of a block that is not active for the file's target appears commented out in the source tree. The committed tree is in the [default target](#default-target)'s state (`26.4.1`):
 
 ```java
 //? if >=26 {
@@ -168,7 +168,7 @@ return level.getOverworldClockTime();
 - A block opens with `//? if <condition> {` on its own line and closes with `//?}`. Stonecutter wraps inactive code as `/* … *///?}` itself; do not comment it out by hand.
 - A condition is a loader constant (`fabric`, `forge`, `neoforge`, declared in [`stonecutter.gradle.kts`](../stonecutter.gradle.kts)) or a predicate on the target's Minecraft version (`>=1.21.4`, `<26`). Combine them with `&&` and `||` (`//? if neoforge && >=1.21.4 {`) and chain alternatives with `//?} else if … {` and `//?} else {`. Nested blocks must both hold.
 - The active target (`.sc_active_version`) compiles straight from `src/`, so its sources must be in its own state. `Set active project to <target>` rewrites them; editing `.sc_active_version` by hand does not (run `Refresh active project` afterwards), and a plain `gradlew :<target>:runClient` never does. Every other target compiles a generated copy, `versions/<target>/build/generated/stonecutter/main/java` (the `stonecutterGenerate` task), which is never edited.
-- Write new code in the form the committed version shows: a block that is inactive for `26.3` is stored commented out, and the next `Set active project to <target>` flips it as needed.
+- Write new code in the form the committed version shows: a block that is inactive for `26.4.1` is stored commented out, and the next `Set active project to <target>` flips it as needed.
 - Use `//` comments inside a conditional block: Java has no nested block comments, so a `/* … */` or Javadoc comment inside an inactive block would end the wrapping comment early.
 - If a whole class is loader- or version-specific, keep its `package` declaration outside the block so the other targets generate a valid, otherwise empty source file (see `fabric/TicksFabric.java`, `forge/TicksForge.java`, `mixin/SkyRendererMixin.java`).
 
